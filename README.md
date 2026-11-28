@@ -1,14 +1,3 @@
-1. Блок About на странице репозитория
-
-    Description:NEBULA Code Map v2 — интерактивный архитектурный навигатор, сканер кода и R&D ИИ-агент с визуализацией связей на Canvas, анализом секретов, GitHub-сканером и десктопной оболочкой на Python + pywebview/Eel.
-
-    Website: [https://t.me/NebulaTerminalBot](https://t.me/NebulaTerminalBot)
-
-    Topics: code-visualization, dependency-graph, github-scanner, ai-agent, python, pywebview, eel, canvas
-
-2. Готовый README.md (положи в корень nebula-code-map/README.md)
-Markdown
-
 # NEBULA Code Map v2
 
 **NEBULA Code Map v2** — интерактивный архитектурный навигатор, сканер репозиториев и R&D ИИ-ассистент для анализа структуры проектов, связей между модулями, циклических зависимостей и потенциальных утечек секретов.
