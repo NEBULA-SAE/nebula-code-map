@@ -1,0 +1,176 @@
+/* =========================================================================
+   03-graph.css
+   Стили DOM-узлов и SVG-рёбер (легаси-версия графа, сейчас рендер в canvas)
+   ========================================================================= */
+
+/* Узел файла в стиле n8n */
+.graph-node {
+  position: absolute;
+  width: 248px;
+  border-radius: 14px;
+  background: var(--bg-node);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.25s ease, filter 0.25s ease;
+  contain: layout style;
+}
+
+.graph-node:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7), 0 0 22px color-mix(in srgb, var(--node-color) 28%, transparent);
+  z-index: 20;
+}
+
+.graph-node.selected {
+  border-color: var(--node-color);
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.8),
+    0 0 0 1px var(--node-color),
+    0 0 28px color-mix(in srgb, var(--node-color) 42%, transparent);
+  z-index: 30;
+}
+
+.graph-node.connected-highlight {
+  border-color: color-mix(in srgb, var(--node-color) 65%, white);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 18px color-mix(in srgb, var(--node-color) 25%, transparent);
+  z-index: 15;
+}
+
+.graph-node.dimmed {
+  opacity: 0.17;
+  filter: saturate(0.35);
+}
+
+.graph-node.dragging {
+  cursor: grabbing;
+  z-index: 50;
+  transition: none;
+  will-change: transform;
+}
+
+.node-accent-bar {
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--node-color);
+  box-shadow: 0 0 10px var(--node-color);
+}
+
+.node-port {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #0b101d;
+  border: 2px solid rgba(148, 163, 184, 0.45);
+  transform: translateY(-50%);
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  z-index: 4;
+}
+
+.node-port.port-in { left: -6px; }
+.node-port.port-out { right: -6px; }
+
+.node-port.has-links {
+  border-color: var(--node-color);
+  background: #11192d;
+}
+
+.graph-node:hover .node-port.has-links,
+.graph-node.selected .node-port.has-links,
+.graph-node.connected-highlight .node-port.has-links {
+  background: var(--node-color);
+  box-shadow: 0 0 10px var(--node-color);
+  transform: translateY(-50%) scale(1.18);
+}
+
+/* Бейдж аудита безопасности на узле */
+.node-sec-badge {
+  position: absolute;
+  top: -8px;
+  right: 10px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(255, 92, 124, 0.22);
+  color: #ff8fa3;
+  border: 1px solid rgba(255, 92, 124, 0.65);
+  box-shadow: 0 0 12px rgba(255, 92, 124, 0.45);
+  z-index: 6;
+  animation: secPulse 2.2s infinite ease-in-out;
+}
+
+.graph-node.has-secrets {
+  border-color: rgba(255, 92, 124, 0.48);
+}
+
+@keyframes secPulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(255, 92, 124, 0.35); }
+  50% { box-shadow: 0 0 16px rgba(255, 92, 124, 0.75); }
+}
+
+/* SVG Рёбра */
+.edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+
+.edge-line {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.28);
+  stroke-width: 1.8;
+  transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.edge-pulse {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 5 18;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.edge-group:hover .edge-line {
+  stroke: rgba(94, 203, 255, 0.85);
+  stroke-width: 2.5;
+}
+
+.edge-group:hover .edge-pulse,
+.edge-group.active .edge-pulse {
+  opacity: 1;
+  animation: flowDash 1.05s linear infinite;
+}
+
+.edge-group.active .edge-line {
+  stroke: var(--edge-color, #5ecbff);
+  stroke-width: 2.4;
+  opacity: 0.95;
+}
+
+.edge-group.selected .edge-line {
+  stroke: var(--edge-color, #5ecbff);
+  stroke-width: 3.2;
+  filter: drop-shadow(0 0 6px var(--edge-color, #5ecbff));
+}
+
+.edge-group.dimmed .edge-line { opacity: 0.08; }
+.edge-group.dimmed .edge-pulse { opacity: 0 !important; }
+
+@keyframes flowDash {
+  from { stroke-dashoffset: 23; }
+  to { stroke-dashoffset: 0; }
+}

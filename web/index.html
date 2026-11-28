@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEBULA Code Map v2 — Архитектурная карта, GitHub-сканер & R&D ИИ-Агент</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="text/javascript" src="/eel.js" onerror="this.remove()"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Стили (подключаются в строгом порядке) -->
+  <link rel="stylesheet" href="css/01-variables.css" />
+  <link rel="stylesheet" href="css/02-layout.css" />
+  <link rel="stylesheet" href="css/03-graph.css" />
+  <link rel="stylesheet" href="css/04-inspector.css" />
+  <link rel="stylesheet" href="css/05-components.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden">
+
+  <!-- ==================== ВЕРХНЯЯ ПАНЕЛЬ УПРАВЛЕНИЯ ==================== -->
+  <header class="pywebview-drag-region glass-panel z-40 h-14 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 border-b border-white/10">
+    <!-- Логотип NEBULA в круге с ядовито-красной подсветкой и открытием инфо-страницы -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button
+        id="btn-open-nebula-info"
+        type="button"
+        class="pywebview-no-drag nebula-brand-trigger min-w-0 text-left"
+        title="Информация о проекте NEBULA Oracle Terminal и дополнительных проектах"
+      >
+        <span class="nebula-logo-ring">
+          <img
+            src="titlebar-logo.png"
+            alt="NEBULA Oracle Terminal"
+            class="nebula-logo-img"
+            onerror="this.style.display='none'"
+          />
+        </span>
+        <span class="min-w-0 pr-1">
+          <span class="flex items-center gap-1.5">
+            <span class="font-extrabold text-sm tracking-wide text-white truncate">NEBULA <span class="text-cyan-400">Code Map</span> <span class="text-[10px] font-mono-code text-violet-300">v2</span></span>
+            <span id="project-badge" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/25">ДЕМО</span>
+          </span>
+          <span id="project-stats" class="block text-[11px] text-slate-400 truncate">0 файлов • 0 связей</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- Живой поиск -->
+    <div class="pywebview-no-drag relative flex-1 max-w-sm mx-1">
+      <div class="relative flex items-center">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M21 21l-4.35-4.35"></path>
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Поиск файлов / функций (Ctrl+K)..."
+          class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-slate-950/75 border border-white/10 focus:border-cyan-400/60 focus:outline-none rounded-xl text-slate-100 placeholder-slate-500 transition"
+        />
+        <button id="search-clear" class="hidden absolute right-2.5 text-slate-400 hover:text-white text-xs p-1" title="Очистить">✕</button>
+      </div>
+      <div id="search-results" class="hidden absolute left-0 right-0 top-full mt-1.5 glass-panel rounded-xl overflow-hidden max-h-72 overflow-y-auto z-50 border border-white/15"></div>
+    </div>
+
+    <!-- Кнопки: GitHub-сканер, Repomix, Закрепить, Настройки, Сайдбар -->
+    <div class="pywebview-no-drag flex items-center gap-1.5 shrink-0">
+      <!-- Кнопка GitHub-сканера (Новинка v2) -->
+      <button
+        id="btn-open-github"
+        class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-violet-500/25 to-fuchsia-500/20 hover:from-violet-500/40 hover:to-fuchsia-500/35 text-violet-200 border border-violet-400/40 shadow-[0_0_16px_rgba(167,139,250,0.2)] transition active:scale-95"
+        title="Загрузить открытый репозиторий с GitHub по ссылке для R&D анализа"
+      >
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+        </svg>
+        <span class="hidden sm:inline">GitHub</span>
+      </button>
+
+      <!-- Открыть локальную папку проекта напрямую -->
+      <input id="folder-file-input" type="file" webkitdirectory directory multiple class="hidden" />
+      <button
+        id="btn-open-folder"
+        class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 border border-amber-400/35 transition active:scale-95"
+        title="Открыть локальную папку проекта напрямую с диска"
+      >
+        <span>📁</span>
+        <span class="hidden lg:inline">Папка</span>
+      </button>
+
+      <!-- Загрузка локального Repomix -->
+      <input id="repomix-file-input" type="file" accept=".md,.xml,.txt" class="hidden" />
+      <button
+        id="btn-load-file"
+        class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-cyan-500/20 to-emerald-500/20 hover:from-cyan-500/35 hover:to-emerald-500/35 text-cyan-200 border border-cyan-400/40 transition active:scale-95"
+        title="Загрузить локальный дамп Repomix (.md или .xml)"
+      >
+        <svg class="w-4 h-4 text-cyan-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <span class="hidden xl:inline">Repomix</span>
+      </button>
+
+      <!-- Закрепить как Мой проект (Новинка v2) -->
+      <button
+        id="btn-pin-my-project"
+        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/35 transition active:scale-95"
+        title="Сохранить паспорт текущей карты как «Мой проект» для сравнения с чужими репозиториями"
+      >
+        <span>📌</span>
+        <span class="hidden lg:inline">Закрепить</span>
+      </button>
+
+      <!-- Счётчик находок Secret Scanner -->
+      <button
+        id="btn-security-audit"
+        class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/50 shadow-[0_0_16px_rgba(255,92,124,0.28)] transition active:scale-95"
+        title="Показать все найденные ключи, токены и секреты в репозитории"
+      >
+        <span>🛡️</span>
+        <span id="security-audit-count">0</span>
+      </button>
+
+      <!-- Единое сохранение и загрузка проекта + ключей + ссылки -->
+      <button
+        id="btn-save-workspace"
+        class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/35 transition active:scale-95"
+        title="Сохранить всё в один файл: карту, файлы, ссылку GitHub, Мой проект и ключи ИИ"
+      >
+        <span>💾</span>
+        <span class="hidden xl:inline">Сохранить</span>
+      </button>
+            <button
+        id="btn-load-workspace"
+        class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/75 hover:bg-slate-800 text-slate-200 border border-white/15 transition active:scale-95"
+        title="Загрузить сохранённый файл рабочего пространства (.json)"
+      >
+        <span>📂</span>
+      </button>
+
+      <!-- КНОПКА ЭКСПОРТА ДЛЯ ИИ -->
+      <button
+        id="btn-export-ai"
+        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-fuchsia-500/20 to-pink-500/20 hover:from-fuchsia-500/35 hover:to-pink-500/35 text-fuchsia-200 border border-fuchsia-400/40 transition active:scale-95 shadow-[0_0_16px_rgba(217,70,239,0.2)]"
+        title="Сгенерировать файл с описанием и кодом для ChatGPT / Claude"
+        onclick="exportForAI()"
+      >
+        <span>🤖</span>
+        <span class="hidden xl:inline">Для ИИ</span>
+      </button>
+
+      <!-- Настройки ИИ-Агента и GitHub Token -->
+      <button
+        id="btn-api-settings"
+        class="p-2 rounded-xl bg-slate-900/75 hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-cyan-300 transition"
+        title="Настройки ИИ-Агента (Groq / Gemini / GitHub Token)"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+
+      <!-- Управление панелью и окном в едином стиле NEBULA -->
+      <div class="nebula-win-controls" aria-label="Управление панелью и окном">
+        <button
+          id="btn-toggle-sidebar"
+          type="button"
+          class="nebula-panel-toggle"
+          title="Свернуть / развернуть правую панель"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="15" y1="3" x2="15" y2="21"></line>
+          </svg>
+        </button>
+        <button
+          id="btn-app-min"
+          type="button"
+          class="nebula-panel-toggle"
+          title="Свернуть окно"
+          onclick="window.eel?.minimize_app_pc?.()"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <button
+          id="btn-app-fs"
+          type="button"
+          class="nebula-panel-toggle"
+          title="На весь экран / окно"
+          onclick="window.eel?.toggle_fullscreen_pc?.()"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="5" y="5" width="14" height="14" rx="2"></rect>
+          </svg>
+        </button>
+        <button
+          id="btn-app-close"
+          type="button"
+          class="nebula-panel-toggle nebula-win-close"
+          title="Закрыть приложение"
+          onclick="window.eel?.close_app_pc?.()"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ ==================== -->
+  <div class="relative flex-1 flex overflow-hidden">
+
+    <!-- Интерактивный канвас -->
+    <main class="relative flex-1 overflow-hidden">
+      <div id="canvas-viewport">
+        <canvas id="graph-canvas"></canvas>
+      </div>
+
+      <!-- Верхняя полоска на канвасе: фильтры категорий + бейдж закреплённого «Моего проекта» -->
+      <div class="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <div id="category-filters" class="flex flex-wrap items-center gap-1.5 pointer-events-auto"></div>
+
+        <!-- Бейдж закреплённого «Моего проекта» (двойной контекст) -->
+        <div id="pinned-project-pill" class="hidden glass-panel px-2.5 py-1 rounded-xl border border-emerald-400/40 flex items-center gap-2 text-[11px] pointer-events-auto shadow-[0_0_18px_rgba(69,224,168,0.18)]">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+          <span class="text-slate-300">Мой проект:</span>
+          <strong id="pinned-project-name" class="text-emerald-300 font-semibold max-w-[160px] truncate"></strong>
+          <button id="btn-unpin-project" class="text-slate-400 hover:text-rose-300 transition px-1" title="Открепить Мой проект">✕</button>
+        </div>
+      </div>
+
+      <!-- Нижние элементы управления канвасом -->
+      <div class="absolute bottom-4 left-4 z-20 flex flex-wrap items-center gap-2">
+        <div class="glass-panel rounded-2xl p-1 flex items-center gap-1">
+          <button id="btn-zoom-out" class="w-8 h-8 rounded-xl hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition" title="Отдалить">−</button>
+          <span id="zoom-label" class="text-[11px] font-mono-code text-slate-300 w-11 text-center">100%</span>
+          <button id="btn-zoom-in" class="w-8 h-8 rounded-xl hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition" title="Приблизить">+</button>
+          <div class="w-px h-5 bg-white/10 mx-0.5"></div>
+          <button id="btn-fit" class="px-2.5 h-8 rounded-xl hover:bg-white/10 text-xs text-slate-300 hover:text-white flex items-center gap-1.5 transition" title="Вместить всю карту">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
+            </svg>
+            <span class="hidden sm:inline">Вместить</span>
+          </button>
+          <button id="btn-layout-mode" class="px-2.5 h-8 rounded-xl hover:bg-white/10 text-xs font-semibold text-violet-300 hover:text-white flex items-center gap-1.5 transition" title="Переключить геометрию карты: Орбиты / Созвездия / Слои">
+            <span id="layout-mode-label">🌌 Орбиты</span>
+          </button>
+          <button id="btn-auto-layout" class="px-2.5 h-8 rounded-xl hover:bg-white/10 text-xs text-slate-300 hover:text-cyan-300 flex items-center gap-1.5 transition" title="Пересчитать текущую раскладку">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="6" height="6" rx="1"></rect>
+              <rect x="15" y="3" width="6" height="6" rx="1"></rect>
+              <rect x="15" y="15" width="6" height="6" rx="1"></rect>
+              <path d="M9 6h6M18 9v6"></path>
+            </svg>
+            <span class="hidden sm:inline">Выровнять</span>
+          </button>
+          <div class="w-px h-5 bg-white/10 mx-0.5"></div>
+          <button id="btn-export-png" class="px-2.5 h-8 rounded-xl hover:bg-white/10 text-xs text-slate-300 hover:text-emerald-300 flex items-center gap-1.5 transition" title="Сохранить текущую карту как PNG-изображение">
+            <span>📸</span>
+            <span class="hidden sm:inline">PNG</span>
+          </button>
+        </div>
+
+        <button
+          id="btn-focus-mode"
+          class="glass-panel px-3 h-10 rounded-2xl text-xs font-medium flex items-center gap-2 transition border border-cyan-400/40 text-cyan-300 shadow-[0_0_15px_rgba(94,203,255,0.16)]"
+          title="Затемнять несвязанные файлы при выборе узла"
+        >
+          <span id="focus-dot" class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#5ecbff]"></span>
+          <span>Фокус на связях</span>
+        </button>
+      </div>
+
+      <!-- Компактная подсказка прижата плотнее к верхнему краю канваса -->
+      <div class="hidden xl:flex absolute top-2 right-3 z-10 glass-panel px-2.5 py-0.5 rounded-lg text-[10.5px] text-slate-400 items-center gap-1.5 pointer-events-none">
+        <span>Перетащите <strong class="text-slate-200">nebula-context.md</strong> или нажмите <strong class="text-violet-300">GitHub</strong></span>
+        <span class="text-white/20">•</span>
+        <span>Клик по линии = разбор связки</span>
+      </div>
+    </main>
+
+    <!-- ==================== ПРАВЫЙ САЙДБАР (ИНСПЕКТОР + R&D ИИ-АГЕНТ) ==================== -->
+    <aside
+      id="right-sidebar"
+      class="glass-panel fixed lg:relative inset-y-14 lg:inset-y-0 right-0 w-full sm:w-[410px] xl:w-[440px] z-30 flex flex-col border-l border-white/10 transform translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0"
+    >
+      <!-- Ползунок изменения ширины панели -->
+      <div id="sidebar-resizer" class="hidden lg:block" title="Потяните, чтобы расширить панель с кодом"></div>
+      <!-- Переключатель вкладок -->
+      <div class="p-2.5 border-b border-white/10 flex items-center gap-1.5 shrink-0">
+        <button
+          id="tab-btn-inspector"
+          class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition bg-white/10 text-white border border-white/15"
+        >
+          <svg class="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          Инспектор
+        </button>
+        <button
+          id="tab-btn-agent"
+          class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition text-slate-400 hover:text-white hover:bg-white/5 border border-transparent"
+        >
+          <svg class="w-3.5 h-3.5 text-violet-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"></path>
+            <path d="M4 20a8 8 0 0 1 16 0"></path>
+            <circle cx="19" cy="5" r="2" fill="currentColor"></circle>
+          </svg>
+          R&D ИИ-Агент
+          <span id="agent-provider-badge" class="px-1.5 py-0.2 rounded-md text-[9px] bg-violet-500/20 text-violet-300 border border-violet-400/30">GROQ</span>
+        </button>
+        <button id="btn-close-sidebar-mobile" class="lg:hidden p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10">✕</button>
+      </div>
+
+      <!-- Вкладка 1: ИНСПЕКТОР -->
+      <div id="panel-inspector" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+
+      <!-- Вкладка 2: R&D ИИ-АГЕНТ -->
+      <div id="panel-agent" class="hidden flex-1 flex flex-col overflow-hidden">
+        <!-- Полоска текущего контекста + Быстрый переключатель агента + Интернет -->
+        <div class="px-3.5 py-2.5 border-b border-white/10 bg-slate-950/45 space-y-2 shrink-0">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+              <span id="agent-context-label" class="text-[11px] text-slate-300 truncate">Контекст: вся карта проекта</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <select
+                id="quick-provider-select"
+                title="Быстрый выбор ИИ-агента"
+                class="px-2 py-0.5 rounded-lg bg-slate-900 border border-white/15 text-[11px] text-cyan-200 focus:outline-none cursor-pointer"
+              >
+                <option value="auto">AUTO</option>
+                <option value="groq">GROQ</option>
+                <option value="gemini">GEMINI</option>
+                <option value="openrouter">OPENROUTER</option>
+                <option value="cerebras">CEREBRAS</option>
+                <option value="mistral">MISTRAL</option>
+                <option value="github">GITHUB AI</option>
+                <option value="deepseek">DEEPSEEK</option>
+              </select>
+              <label class="flex items-center gap-1 cursor-pointer" title="Поиск в Google (работает при выбранном провайдере Gemini)">
+                <input id="toggle-web-search" type="checkbox" class="accent-cyan-400 w-3.5 h-3.5 rounded cursor-pointer" />
+                <span class="text-[11px] text-slate-400">Сеть</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- R&D кнопки сравнения и анализа -->
+          <div class="flex flex-wrap gap-1.5">
+            <button data-quick="security" class="quick-prompt-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-rose-500/15 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40 transition">🛡️ Аудит секретов</button>
+            <button data-quick="top-features" class="quick-prompt-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-violet-500/15 hover:bg-violet-500/30 text-violet-200 border border-violet-400/35 transition">🔥 Топ-фишки проекта</button>
+            <button data-quick="adopt" class="quick-prompt-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/35 transition">💡 Что перенять к нам</button>
+            <button data-quick="market" class="quick-prompt-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 border border-amber-400/35 transition">📊 Анализ стека и рынка</button>
+            <button data-quick="overview" class="quick-prompt-btn px-2.5 py-1 rounded-lg text-[11px] bg-white/5 hover:bg-cyan-500/20 text-slate-300 hover:text-cyan-200 border border-white/10 transition">Обзор архитектуры</button>
+            <button data-quick="file" class="quick-prompt-btn px-2.5 py-1 rounded-lg text-[11px] bg-white/5 hover:bg-cyan-500/20 text-slate-300 hover:text-cyan-200 border border-white/10 transition">Объясни файл</button>
+            <button data-quick="edge" class="quick-prompt-btn px-2.5 py-1 rounded-lg text-[11px] bg-white/5 hover:bg-cyan-500/20 text-slate-300 hover:text-cyan-200 border border-white/10 transition">Объясни связку</button>
+          </div>
+        </div>
+
+        <!-- Лента сообщений -->
+        <div id="agent-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3"></div>
+
+        <!-- Форма ввода (защищена от перезагрузки в Firefox) -->
+        <form id="agent-form" onsubmit="return false;" class="p-3 border-t border-white/10 bg-slate-950/55 shrink-0">
+          <div class="flex items-end gap-2">
+            <textarea
+              id="agent-input"
+              rows="2"
+              placeholder="Спросите про фишки репозитория, сравнение с вашим проектом или файл..."
+              class="flex-1 resize-none bg-slate-900/85 border border-white/12 focus:border-cyan-400/60 focus:outline-none rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 max-h-28"
+            ></textarea>
+            <button
+              id="agent-send-btn"
+              type="button"
+              class="h-10 px-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-500 hover:from-cyan-400 hover:to-violet-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1 transition active:scale-95 shrink-0 shadow-[0_0_16px_rgba(94,203,255,0.3)] disabled:opacity-45"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </div>
+          <div class="flex items-center justify-between mt-1.5 px-1">
+            <span class="text-[10px] text-slate-500">Enter — отправить • Shift+Enter — перенос</span>
+            <button id="btn-clear-chat" type="button" class="text-[10px] text-slate-400 hover:text-rose-400 transition">Очистить чат</button>
+          </div>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== ОВЕРЛЕЙ DRAG & DROP ==================== -->
+  <div id="drop-overlay" class="hidden-overlay fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-6">
+    <div class="border-2 border-dashed border-cyan-400/70 bg-cyan-500/10 rounded-3xl p-10 max-w-md w-full text-center shadow-[0_0_60px_rgba(94,203,255,0.25)]">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center">
+        <svg class="w-8 h-8 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+      </div>
+      <h2 class="text-lg font-bold text-white mb-1">Отпустите файл для построения карты</h2>
+      <p class="text-xs text-slate-300">Поддерживаются дампы Repomix: <code class="text-cyan-300">nebula-context.md</code> и <code class="text-violet-300">repomix-output.xml</code></p>
+    </div>
+  </div>
+
+  <!-- ==================== ОВЕРЛЕЙ ПРОГРЕССА ЗАГРУЗКИ GITHUB ==================== -->
+  <div id="github-progress-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 border border-violet-400/35 space-y-4 text-center shadow-[0_0_50px_rgba(167,139,250,0.22)]">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-violet-500/20 border border-violet-400/40 flex items-center justify-center text-violet-300 animate-pulse">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+        </svg>
+      </div>
+      <div>
+        <h3 id="gh-progress-title" class="text-sm font-extrabold text-white">Сканирование репозитория...</h3>
+        <p id="gh-progress-sub" class="text-xs text-slate-400 mt-1 font-mono-code truncate">Подключение к GitHub API...</p>
+      </div>
+      <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden border border-white/10">
+        <div id="gh-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-violet-400 to-emerald-400 transition-all duration-200" style="width: 8%"></div>
+      </div>
+      <div id="gh-progress-count" class="text-[11px] font-mono-code text-cyan-300">0 / 0 файлов</div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛКА: СКАНЕР GITHUB ==================== -->
+  <div id="github-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-5 border border-violet-400/30 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-sm text-white flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-violet-400 shadow-[0_0_8px_#a78bfa]"></span>
+          GitHub-сканер открытых репозиториев
+        </h3>
+        <button id="btn-close-github-modal" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Вставьте ссылку на любой публичный репозиторий GitHub. На ПК через <code class="text-cyan-300">app.py</code> клонируется <strong>весь репозиторий без лимитов</strong> (в браузере — до 500 ключевых исходников).
+      </p>
+
+      <div class="space-y-1.5">
+        <label class="block text-[11px] font-medium text-slate-400">Ссылка на репозиторий или формат owner/repo</label>
+        <input
+          id="github-url-input"
+          type="text"
+          placeholder="https://github.com/owner/repository или owner/repo"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-white/15 focus:border-violet-400 focus:outline-none text-xs sm:text-sm text-white font-mono-code"
+        />
+      </div>
+
+      <!-- Быстрые примеры для мгновенного теста -->
+      <div class="space-y-1.5">
+        <div class="text-[10.5px] text-slate-400">Быстрый тест на популярных открытых репо:</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-gh-example="pmndrs/zustand" class="gh-example-btn px-2.5 py-1 rounded-lg text-[11px] font-mono-code bg-white/5 hover:bg-violet-500/20 text-slate-300 hover:text-violet-200 border border-white/10 transition">pmndrs/zustand</button>
+          <button type="button" data-gh-example="tradingview/lightweight-charts" class="gh-example-btn px-2.5 py-1 rounded-lg text-[11px] font-mono-code bg-white/5 hover:bg-violet-500/20 text-slate-300 hover:text-violet-200 border border-white/10 transition">tradingview/lightweight-charts</button>
+          <button type="button" data-gh-example="honojs/hono" class="gh-example-btn px-2.5 py-1 rounded-lg text-[11px] font-mono-code bg-white/5 hover:bg-violet-500/20 text-slate-300 hover:text-violet-200 border border-white/10 transition">honojs/hono</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+        <button id="btn-cancel-github" class="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:text-white transition">Отмена</button>
+        <button id="btn-start-github-scan" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-400 hover:to-cyan-400 text-slate-950 transition shadow-[0_0_18px_rgba(167,139,250,0.3)]">Сканировать и построить карту</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛКА: НАСТРОЙКИ ИИ-АГЕНТА И GITHUB TOKEN ==================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-5 border border-white/15 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-white flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          Настройки ИИ-Агента & GitHub
+        </h3>
+        <button id="btn-close-settings" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Все ключи хранятся исключительно локально в вашем браузере (<code class="text-cyan-300">localStorage</code>) и никогда не зашиваются в код.
+      </p>
+
+      <div class="grid grid-cols-3 gap-2">
+        <div class="col-span-2 space-y-1">
+          <label class="block text-[11px] font-medium text-slate-400">Провайдер ИИ</label>
+          <select
+            id="ai-provider-select"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-white/15 focus:border-cyan-400 focus:outline-none text-xs text-white"
+          >
+            <option value="auto">AUTO (умный роутер по всем ключам)</option>
+            <option value="gemini">Google Gemini (1M контекст, бесплатно)</option>
+            <option value="mistral">Mistral (сильный код, бесплатно)</option>
+            <option value="cerebras">Cerebras (высокий лимит, бесплатно)</option>
+            <option value="groq">Groq (ультрабыстрый, бесплатно)</option>
+            <option value="github">GitHub Models (GPT-4o/R1 по GH Token)</option>
+            <option value="openrouter">OpenRouter (:free или платные Pro)</option>
+            <option value="deepseek">DeepSeek Direct (платный, дёшево)</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label class="block text-[11px] font-medium text-slate-400">Тариф</label>
+          <select
+            id="ai-tier-select"
+            class="w-full px-2.5 py-2 rounded-xl bg-slate-950/90 border border-white/15 focus:border-cyan-400 focus:outline-none text-xs text-white"
+          >
+            <option value="free">Free (0 ₽)</option>
+            <option value="paid">Paid / Pro</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="max-h-60 overflow-y-auto pr-1 space-y-2.5">
+        <div id="groq-key-wrap" class="space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-medium text-slate-300">Groq API Key</label>
+            <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="text-[10.5px] text-cyan-300 hover:underline">↗ Создать ключ Groq</a>
+          </div>
+          <input
+            id="groq-api-key-input"
+            type="password"
+            placeholder="gsk_..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-950/85 border border-white/15 focus:border-cyan-400 focus:outline-none text-xs text-white font-mono-code"
+          />
+        </div>
+
+        <div id="gemini-key-wrap" class="space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-medium text-slate-300">Google Gemini API Key</label>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-[10.5px] text-cyan-300 hover:underline">↗ Создать ключ Gemini</a>
+          </div>
+          <input
+            id="custom-api-key-input"
+            type="password"
+            placeholder="AIza..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-950/85 border border-white/15 focus:border-cyan-400 focus:outline-none text-xs text-white font-mono-code"
+          />
+        </div>
+
+        <div id="openrouter-key-wrap" class="space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-medium text-slate-300">OpenRouter API Key (модели :free)</label>
+            <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer" class="text-[10.5px] text-cyan-300 hover:underline">↗ Создать ключ OpenRouter</a>
+          </div>
+          <input
+            id="openrouter-api-key-input"
+            type="password"
+            placeholder="sk-or-v1-..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-950/85 border border-white/15 focus:border-cyan-400 focus:outline-none text-xs text-white font-mono-code"
+          />
+        </div>
+
+        <div id="cerebras-key-wrap" class="space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-medium text-slate-300">Cerebras API Key</label>
+            <a href="https://cloud.cerebras.ai/" target="_blank" rel="noopener noreferrer" class="text-[10.5px] text-cyan-300 hover:underline">↗ Создать ключ Cerebras</a>
+          </div>
+          <input
+            id="cerebras-api-key-input"
+            type="password"
+            placeholder="csk-..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-950/85 border border-white/15 focus:border-cyan-400 focus:outline-none text-xs text-white font-mono-code"
+          />
+        </div>
+
+        <div id="mistral-key-wrap" class="space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-medium text-slate-300">Mistral API Key</label>
+            <a href="https://console.mistral.ai/api-keys/" target="_blank" rel="noopener noreferrer" class="text-[10.5px] text-cyan-300 hover:underline">↗ Создать ключ Mistral</a>
+          </div>
+          <input
+            id="mistral-api-key-input"
+            type="password"
+            placeholder="Ключ Mistral..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-950/85 border border-white/15 focus:border-cyan-400 focus:outline-none text-xs text-white font-mono-code"
+          />
+        </div>
+
+        <div id="deepseek-key-wrap" class="space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-medium text-slate-300">DeepSeek API Key (Paid, опционально)</label>
+            <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer" class="text-[10.5px] text-cyan-300 hover:underline">↗ Ключ DeepSeek</a>
+          </div>
+          <input
+            id="deepseek-api-key-input"
+            type="password"
+            placeholder="sk-..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-950/85 border border-white/15 focus:border-cyan-400 focus:outline-none text-xs text-white font-mono-code"
+          />
+        </div>
+
+        <div id="custom-model-wrap" class="space-y-1">
+          <label class="text-[11px] font-medium text-slate-400">Своя модель для Paid / OpenRouter (опционально)</label>
+          <input
+            id="ai-custom-model-input"
+            type="text"
+            placeholder="напр. anthropic/claude-sonnet-4 или google/gemini-2.5-pro"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950/85 border border-white/15 focus:border-amber-400 focus:outline-none text-xs text-white font-mono-code"
+          />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <div class="space-y-1">
+          <label class="block text-[11px] font-medium text-slate-400">Лимит отдачи (max_tokens)</label>
+          <select
+            id="ai-max-tokens-select"
+            class="w-full px-2.5 py-2 rounded-xl bg-slate-950/90 border border-white/15 focus:border-cyan-400 focus:outline-none text-xs text-white font-mono-code"
+          >
+            <option value="4096">4 096 токенов</option>
+            <option value="8192" selected>8 192 токенов (рекомендуется)</option>
+            <option value="16384">16 384 токенов (максимум)</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label class="block text-[11px] font-medium text-slate-400">Режим агента</label>
+          <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-slate-950/75 border border-white/10 text-xs text-slate-200 cursor-pointer">
+            <input id="ai-smart-router-toggle" type="checkbox" checked class="accent-cyan-400 w-3.5 h-3.5 rounded cursor-pointer" />
+            <span>Умный авто-фоллбэк</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-white/10 space-y-1.5">
+        <label class="block text-[11px] font-medium text-slate-400">GitHub Personal Access Token (опционально)</label>
+        <input
+          id="github-token-input"
+          type="password"
+          placeholder="ghp_... (снимает лимит 60 запросов/час)"
+          class="w-full px-3 py-2 rounded-xl bg-slate-950/85 border border-white/15 focus:border-violet-400 focus:outline-none text-xs text-white font-mono-code"
+        />
+      </div>
+
+      <div class="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-export-keys-file" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/35 transition">
+            ⬇ Выгрузить ключи в файл
+          </button>
+          <input id="import-keys-file-input" type="file" accept=".json,application/json" class="hidden" />
+          <button type="button" id="btn-import-keys-file" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-400/35 transition">
+            ⬆ Загрузить из файла
+          </button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-clear-api-key" class="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:text-rose-300 transition">Сбросить</button>
+          <button type="button" id="btn-save-api-key" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition">Сохранить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ИНФОРМАЦИОННАЯ СТРАНИЦА: NEBULA CODE MAP & ОСНОВНОЙ ПРОЕКТ ==================== -->
+  <div id="nebula-info-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-2xl w-full max-h-[86vh] flex flex-col border border-rose-500/35 shadow-[0_0_45px_rgba(255,23,62,0.2)] overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3 bg-slate-950/60">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="nebula-logo-ring" style="width:40px;height:40px;">
+            <img src="titlebar-logo.png" alt="NEBULA Code Map" class="nebula-logo-img" onerror="this.style.display='none'" />
+          </span>
+          <div class="min-w-0">
+            <div class="text-xs font-mono-code uppercase tracking-wider text-rose-400">Текущий инструмент • NEBULA Code Map v2</div>
+            <h2 class="text-base font-extrabold text-white truncate">NEBULA Code Map &amp; Основной проект</h2>
+          </div>
+        </div>
+        <button id="btn-close-nebula-info" type="button" class="win-ctrl-btn win-ctrl-close" title="Закрыть информационную страницу">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-300 leading-relaxed select-text">
+        <!-- Подробное описание текущего инструмента NEBULA Code Map + билборд #4 -->
+        <section class="p-4 rounded-xl bg-slate-950/70 border border-white/10 space-y-3">
+          <div class="text-xs font-mono-code uppercase tracking-wider text-cyan-300">Что такое NEBULA Code Map</div>
+          <p>
+            <strong class="text-white">NEBULA Code Map</strong> — это интерактивный архитектурный навигатор, сканер кода и R&amp;D-ассистент, который превращает структуру проекта в наглядную карту связей и помогает быстро разбираться в чужих или собственных кодовых базах.
+          </p>
+          <ul class="list-disc pl-5 space-y-1 text-xs text-slate-300">
+            <li><strong class="text-cyan-300">Интерактивная карта и раскладки:</strong> визуализация файлов, категорий и связей с режимами «Орбиты», «Созвездия» и «Слои», поиском по коду и экспорту карты в PNG.</li>
+            <li><strong class="text-violet-300">Загрузка из разных источников:</strong> работа с локальными папками, дампами Repomix (<code>.md</code> / <code>.xml</code>) и открытыми репозиториями GitHub (с поддержкой локального клонирования через Python/Eel на ПК).</li>
+            <li><strong class="text-emerald-300">Инспектор, аудит и R&amp;D-сравнение:</strong> просмотр кода с подсветкой строк, поиск циклических зависимостей и потенциальных секретов, закрепление «Моего проекта» для сравнения с другими репозиториями и подключение ИИ-агента.</li>
+          </ul>
+
+          <!-- Билборд текущего инструмента NEBULA Code Map (banner-4.jpg без обрезки) -->
+          <div class="nebula-billboard-pill" aria-label="Билборд NEBULA Code Map">
+            <img
+              src="banner-4.jpg"
+              alt="Билборд NEBULA Code Map"
+              class="nebula-billboard-img"
+              onerror="this.style.display='none';"
+            />
+          </div>
+        </section>
+
+        <!-- Акцент на основном проекте рядом с логотипом titlebar-logo1.png и паспортом -->
+        <section class="p-4 rounded-xl bg-slate-950/80 border border-rose-500/35 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="nebula-logo-ring" style="width:40px;height:40px;">
+                <img src="titlebar-logo1.png" alt="NEBULA Oracle Terminal" class="nebula-logo-img" onerror="this.style.display='none'" />
+              </span>
+              <div class="min-w-0">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-mono-code uppercase bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                  Главный фокус • Основной проект
+                </span>
+                <h3 class="text-sm sm:text-base font-extrabold text-white truncate mt-0.5">NEBULA Oracle Terminal</h3>
+              </div>
+            </div>
+            <a
+              href="https://t.me/NebulaTerminalBot"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-3 py-1.5 rounded-full text-xs font-bold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/40 transition shrink-0"
+            >
+              ⬇ Релизы в @NebulaTerminalBot
+            </a>
+          </div>
+
+          <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+            <strong class="text-white">Паспорт проекта NEBULA Oracle Terminal:</strong> наш основной кроссплатформенный продукт (Web, Android, Windows), на котором сосредоточено главное внимание. Объединяет аналитику рынка, скоринг сигналов, радар китов, разбор трёх сценариев через AI и самообучение в локальной памяти. Все релизы программ для скачивания публикуются в официальном Telegram-боте:
+            <a href="https://t.me/NebulaTerminalBot" target="_blank" rel="noopener noreferrer" class="text-cyan-300 underline hover:text-cyan-200 font-mono-code">https://t.me/NebulaTerminalBot</a>.
+          </p>
+
+          <ul class="list-disc pl-5 space-y-1 text-xs text-slate-300">
+            <li><strong class="text-cyan-300">Назначение и аналитика:</strong> оценка рыночного фона, технические индикаторы, уровни, стакан, фандинг, радар крупного капитала и сценарный разбор (базовый, оптимистичный и скептический варианты).</li>
+            <li><strong class="text-violet-300">Релизы и скачивание:</strong> актуальные сборки и обновления программ выкладываются в <strong class="text-white">@NebulaTerminalBot</strong> (<a href="https://t.me/NebulaTerminalBot" target="_blank" rel="noopener noreferrer" class="text-cyan-300 underline">https://t.me/NebulaTerminalBot</a>).</li>
+            <li><strong class="text-emerald-300">Правовая корректность и независимость:</strong> проект развивается как самостоятельная разработка с соблюдением прав интеллектуальной собственности и правил сторонних сервисов без неправомерного заимствования чужих товарных знаков и защищённых материалов; данные носят информационный характер.</li>
+          </ul>
+
+          <!-- Плавный слайдер билбордов основного проекта (banner-1.jpg и banner-2.jpg без обрезки) -->
+          <div id="nebula-billboard-slot" class="nebula-billboard-pill" aria-label="Слайдер билбордов основного проекта">
+            <div id="nebula-oracle-slider" class="nebula-billboard-slider">
+              <img
+                src="banner-1.jpg"
+                alt="Билборд NEBULA Oracle Terminal — слайд 1"
+                class="nebula-slide-img is-active"
+                onerror="this.style.display='none';"
+              />
+              <img
+                src="banner-2.jpg"
+                alt="Билборд NEBULA Oracle Terminal — слайд 2"
+                class="nebula-slide-img"
+                onerror="this.style.display='none';"
+              />
+              <div class="nebula-slider-dots" aria-label="Переключение слайдов">
+                <button type="button" class="nebula-slider-dot is-active" data-slide-to="0" title="Слайд 1"></button>
+                <button type="button" class="nebula-slider-dot" data-slide-to="1" title="Слайд 2"></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Разделитель перед дополнительными проектами -->
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-rose-500/35"></div>
+          <span class="mx-3 px-3 py-0.5 rounded-full text-[11px] font-mono-code uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/35">
+            Дополнительные проекты
+          </span>
+          <div class="flex-grow border-t border-rose-500/35"></div>
+        </div>
+
+        <!-- Зарезервированный раздел под билборды и файлы дополнительных проектов -->
+        <section id="additional-projects-section" class="space-y-3">
+          <div class="p-4 rounded-xl bg-slate-950/55 border border-dashed border-white/15 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-white text-xs sm:text-sm">Дополнительные проекты</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-mono-code bg-white/5 text-slate-400 border border-white/10">РЕЗЕРВ ПОД МАТЕРИАЛЫ</span>
+            </div>
+            <p class="text-xs text-slate-400">
+              Раздел зарезервирован под дополнительные проекты, билборды и файлы, которые будут добавлены позже.
+            </p>
+            <div id="additional-projects-slots" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <div class="p-3 rounded-lg bg-slate-900/70 border border-white/10">
+                <div class="text-[11px] font-bold text-cyan-300">Дополнительный проект #1</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Ожидает билборд и файлы проекта.</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900/70 border border-white/10">
+                <div class="text-[11px] font-bold text-violet-300">Дополнительный проект #2</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Ожидает билборд и файлы проекта.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="px-5 py-3 border-t border-white/10 bg-slate-950/60 flex items-center justify-between gap-2">
+        <a
+          href="https://t.me/NebulaTerminalBot"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-xs font-mono-code text-cyan-300 hover:underline truncate"
+        >
+          https://t.me/NebulaTerminalBot
+        </a>
+        <button id="btn-done-nebula-info" type="button" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-rose-500 hover:bg-rose-400 text-white transition shadow-[0_0_16px_rgba(255,23,62,0.35)] shrink-0">
+          Закрыть
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Всплывающие уведомления -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== СКРИПТЫ (строгий порядок!) ==================== -->
+  <script src="js/00-config.js"></script>
+  <script src="js/01-state.js"></script>
+  <script src="js/02-utils.js"></script>
+  <script src="js/03-demo-data.js"></script>
+  <script src="js/04-security.js"></script>
+  <script src="js/05-parser.js"></script>
+  <script src="js/06-analyzer.js"></script>
+  <script src="js/07-layout.js"></script>
+  <script src="js/08-canvas-render.js"></script>
+  <script src="js/09-camera.js"></script>
+  <script src="js/10-inspector.js"></script>
+  <script src="js/11-filters-search.js"></script>
+  <script src="js/12-my-project.js"></script>
+  <script src="js/13-github-scanner.js"></script>
+  <script src="js/14-ai-providers.js"></script>
+  <script src="js/15-ai-chat.js"></script>
+  <script src="js/16-settings.js"></script>
+  <script src="js/17-security-ui.js"></script>
+  <script src="js/18-upload.js"></script>
+  <script src="js/19-project-loader.js"></script>
+  <script src="js/20-event-bindings.js"></script>
+    <script src="js/21-bootstrap.js"></script>
+  <script src="js/22-ai-exporter.js"></script> <!-- НОВЫЙ СКРИПТ -->
+</body>
+</html>

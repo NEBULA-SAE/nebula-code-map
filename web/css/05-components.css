@@ -1,0 +1,38 @@
+/* =========================================================================
+   05-components.css
+   Скроллбары, анимация точек загрузки, оверлей drag&drop
+   ========================================================================= */
+
+/* --- Скроллбары --- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.42); }
+
+/* --- Анимация точек загрузки --- */
+.typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  animation: typingBounce 1.2s infinite ease-in-out;
+}
+
+.typing-dot:nth-child(2) { animation-delay: 0.18s; background: var(--violet); }
+.typing-dot:nth-child(3) { animation-delay: 0.36s; background: var(--mint); }
+
+@keyframes typingBounce {
+  0%, 80%, 100% { transform: scale(0.5); opacity: 0.4; }
+  40% { transform: scale(1.1); opacity: 1; }
+}
+
+/* --- Оверлей drag&drop --- */
+#drop-overlay {
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+#drop-overlay.hidden-overlay {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}

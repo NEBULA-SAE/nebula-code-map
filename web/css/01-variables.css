@@ -1,0 +1,246 @@
+/* =========================================================================
+   01-variables.css
+   CSS-переменные, сброс, подсветка логотипа NEBULA и рамка кнопок управления
+   ========================================================================= */
+
+:root {
+  --bg-deep: #06080f;
+  --bg-panel: rgba(12, 16, 28, 0.84);
+  --bg-node: rgba(15, 20, 34, 0.94);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --cyan: #5ecbff;
+  --violet: #a78bfa;
+  --mint: #45e0a8;
+  --amber: #f59e0b;
+  --crimson: #ff5c7c;
+  --slate: #94a3b8;
+
+  /* Ядовито-красная подсветка логотипа NEBULA */
+  --toxic-red: #ff173e;
+  --toxic-red-bright: #ff3b5c;
+  --toxic-red-glow: rgba(255, 23, 62, 0.68);
+  --toxic-red-soft: rgba(255, 23, 62, 0.18);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-deep);
+  color: #e2e8f0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* --- Круглый логотип NEBULA с ядовито-красной подсветкой --- */
+.nebula-brand-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 8px 3px 3px;
+  border-radius: 999px;
+  background: rgba(10, 13, 24, 0.72);
+  border: 1px solid rgba(255, 23, 62, 0.34);
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease, background-color 0.2s ease;
+}
+
+.nebula-brand-trigger:hover {
+  background: rgba(24, 9, 16, 0.85);
+  border-color: var(--toxic-red-bright);
+  box-shadow: 0 0 18px var(--toxic-red-soft);
+}
+
+.nebula-brand-trigger:active {
+  transform: scale(0.98);
+}
+
+.nebula-logo-ring {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  padding: 2px;
+  background: radial-gradient(circle at 30% 30%, var(--toxic-red-bright), var(--toxic-red) 65%, #590012 100%);
+  border: 1.5px solid var(--toxic-red-bright);
+  box-shadow:
+    0 0 12px var(--toxic-red-glow),
+    0 0 26px rgba(255, 23, 62, 0.38),
+    inset 0 0 8px rgba(255, 23, 62, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.nebula-brand-trigger:hover .nebula-logo-ring {
+  transform: scale(1.04);
+  box-shadow:
+    0 0 16px rgba(255, 23, 62, 0.9),
+    0 0 34px rgba(255, 23, 62, 0.55),
+    inset 0 0 10px rgba(255, 255, 255, 0.25);
+}
+
+.nebula-logo-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: #070912;
+}
+
+/* --- Группа кнопок управления панелью и окном в стиле NEBULA --- */
+.nebula-win-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nebula-panel-toggle {
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  border: 1px solid rgba(94, 203, 255, 0.24);
+  background: rgba(12, 16, 28, 0.82);
+  color: var(--cyan);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.nebula-panel-toggle.nebula-win-close:hover {
+  background: rgba(255, 23, 62, 0.2);
+  border-color: rgba(255, 23, 62, 0.65);
+  color: #ff6b85;
+}
+
+.nebula-panel-toggle:hover {
+  background: linear-gradient(135deg, rgba(94, 203, 255, 0.22), rgba(167, 139, 250, 0.16));
+  border-color: rgba(94, 203, 255, 0.6);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(94, 203, 255, 0.28);
+}
+
+.nebula-panel-toggle:active {
+  transform: scale(0.95);
+}
+
+/* --- Билборд: плавный слайдер и отображение целиком без обрезки --- */
+.nebula-billboard-pill {
+  width: 100%;
+  padding: 4px;
+  border-radius: 22px;
+  background: linear-gradient(90deg, rgba(255, 23, 62, 0.14), rgba(15, 23, 42, 0.92), rgba(94, 203, 255, 0.12));
+  border: 1px solid rgba(255, 59, 92, 0.45);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), inset 0 0 14px rgba(255, 23, 62, 0.12);
+  overflow: hidden;
+}
+
+.nebula-billboard-slider {
+  position: relative;
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(6, 8, 15, 0.85);
+}
+
+.nebula-slide-img {
+  width: 100%;
+  height: auto;
+  max-height: 240px;
+  object-fit: contain;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.7s ease-in-out;
+  pointer-events: none;
+}
+
+.nebula-slide-img.is-active {
+  opacity: 1;
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.nebula-slide-img:not(.is-active) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+.nebula-billboard-img {
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  border-radius: 18px;
+  object-fit: contain;
+  display: block;
+}
+
+.nebula-slider-dots {
+  position: absolute;
+  bottom: 8px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(6, 8, 15, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+}
+
+.nebula-slider-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.nebula-slider-dot.is-active {
+  width: 18px;
+  background: var(--toxic-red-bright);
+  box-shadow: 0 0 8px var(--toxic-red-glow);
+}
+
+#graph-viewport,
+#graph-viewport canvas {
+  -webkit-app-region: no-drag;
+}
+
+.pywebview-drag-region {
+  -webkit-app-region: drag;
+}
+
+.pywebview-no-drag,
+button,
+input,
+select,
+textarea,
+#graph-viewport,
+#graph-viewport canvas {
+  -webkit-app-region: no-drag;
+}

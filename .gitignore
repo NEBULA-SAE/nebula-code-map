@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Сборки и временные каталоги
+dist/
+build/
+*.spec
+*.bak
+
+# Локальные окружения и кэш
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
